@@ -25,6 +25,25 @@ cd frontend && npm install && cp .env.example .env.local && npm run dev
 ```
 Open http://localhost:3000. The page should show **Backend: ok**.
 
+## Run the tests
+```bash
+cd backend
+npm test                                   # unit + integration, pass/fail only
+npm run test:unit                          # fast, no database (src/**/__tests__)
+npm run test:integration                   # real HTTP + throwaway MongoDB (test/integration)
+npm run test:coverage                      # all tests + coverage table; FAILS if any number < 80%
+npm run test:watch                         # re-runs affected tests on every save
+npx jest slugify                           # only test files whose path matches "slugify"
+npx jest -t "6th project"                  # only tests whose name matches
+open coverage/index.html                   # clickable report: red = lines no test ran
+
+cd ../frontend
+npm test                                   # Vitest, once
+npm run test:watch                         # re-runs on save (press h for options)
+npm run test:coverage                      # + coverage table; FAILS if any number < 80%
+npx vitest run ProjectCard                 # only files matching "ProjectCard"
+```
+
 ## How a request flows
 ```
 Browser ──/api/*──▶ Next.js (rewrite) ──▶ Express backend ──▶ MongoDB

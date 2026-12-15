@@ -7,10 +7,10 @@ Legend: `[x]` done · `[~]` in progress · `[ ]` not started
 
 ## Part A: Build the app and tests locally
 - [x] 1. Repo skeleton: `backend/` + `frontend/` on the studio stack
-- [ ] 2. Mini app: signup/login, projects (create/rename/delete), publish, public page
-- [ ] 3. Backend unit tests (Jest, DB mocked)
-- [ ] 4. Backend integration tests (Supertest + in-memory MongoDB)
-- [ ] 5. Frontend unit tests (Vitest + React Testing Library)
+- [x] 2. Mini app: signup/login, projects (create/rename/delete), publish, public page
+- [x] 3. Backend unit tests (Jest, DB mocked)
+- [x] 4. Backend integration tests (Supertest + in-memory MongoDB)
+- [x] 5. Frontend unit tests (Vitest + React Testing Library)
 - [ ] 6. E2E tests (Playwright, real browser → full app)
 - [ ] 7. Run everything locally; show results + coverage
 - [ ] 8. Walkthrough of code + tests

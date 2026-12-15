@@ -6,7 +6,7 @@ export default [
         ignores: ['coverage/**', 'dist/**', 'node_modules/**', '**/*.js', '**/*.mjs']
     },
     {
-        files: ['src/**/*.ts'],
+        files: ['src/**/*.ts', 'test/**/*.ts'],
         languageOptions: {
             parser,
             parserOptions: {

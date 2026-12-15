@@ -1,16 +1,18 @@
 {
+    // Used by the editor, `npm run typecheck`, ESLint and Jest: covers app code AND tests.
+    // The production build uses tsconfig.build.json, which leaves tests out of dist/.
     "compilerOptions": {
         "target": "es2022",
         "lib": ["es2022"],
         "module": "commonjs",
-        "rootDir": "./src",
         "outDir": "./dist",
         "removeComments": true,
         "esModuleInterop": true,
         "forceConsistentCasingInFileNames": true,
         "strict": true,
-        "skipLibCheck": true
+        "skipLibCheck": true,
+        "types": ["node", "jest"]
     },
-    "include": ["src/**/*"],
+    "include": ["src/**/*", "test/**/*"],
     "exclude": ["node_modules", "dist"]
 }

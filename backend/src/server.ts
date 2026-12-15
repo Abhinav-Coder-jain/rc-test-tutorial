@@ -1,6 +1,11 @@
 import { createApp } from './app'
 import { connectDatabase } from './config/database'
-import { FRONTEND_BASE_URL, MONGODB_URI, NODE_ENV, PORT } from './config/environment'
+import {
+    FRONTEND_BASE_URL,
+    MONGODB_URI,
+    NODE_ENV,
+    PORT
+} from './config/environment'
 
 const start = async (): Promise<void> => {
     await connectDatabase(MONGODB_URI)

@@ -2,6 +2,7 @@ import cookieParser from 'cookie-parser'
 import cors from 'cors'
 import express, { Express } from 'express'
 
+import { errorHandler, notFoundHandler } from './api/middlewares/error-handler'
 import routes from './api/routes'
 
 /**
@@ -16,6 +17,8 @@ export const createApp = (frontendBaseUrl: string): Express => {
     app.use(cookieParser())
 
     app.use('/api', routes)
+    app.use(notFoundHandler)
+    app.use(errorHandler)
 
     return app
 }

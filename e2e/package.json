@@ -1,0 +1,18 @@
+{
+    "name": "rc-tutorial-e2e",
+    "version": "1.0.0",
+    "private": true,
+    "scripts": {
+        "e2e": "playwright test",
+        "e2e:headed": "playwright test --headed --workers=1",
+        "e2e:ui": "playwright test --ui",
+        "e2e:report": "playwright show-report",
+        "install-browsers": "playwright install chromium",
+        "typecheck": "tsc --noEmit"
+    },
+    "devDependencies": {
+        "@playwright/test": "^1.49.0",
+        "@types/node": "^24.0.0",
+        "typescript": "^5.4.5"
+    }
+}

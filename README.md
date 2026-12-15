@@ -42,6 +42,13 @@ npm test                                   # Vitest, once
 npm run test:watch                         # re-runs on save (press h for options)
 npm run test:coverage                      # + coverage table; FAILS if any number < 80%
 npx vitest run ProjectCard                 # only files matching "ProjectCard"
+
+cd ../e2e                                  # needs `npm install` in backend/ and frontend/ first
+npm install && npm run install-browsers    # once: Playwright + Chromium (~100 MB)
+npm run e2e                                # starts MongoDB :27018, backend :4100, frontend :3100, runs all
+npm run e2e:headed                         # same, but you watch the browser
+npm run e2e:ui                             # visual runner: step through every action
+npm run e2e:report                         # HTML report of the last run (screenshots/videos of failures)
 ```
 
 ## How a request flows

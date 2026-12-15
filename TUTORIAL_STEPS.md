@@ -11,9 +11,9 @@ Legend: `[x]` done · `[~]` in progress · `[ ]` not started
 - [x] 3. Backend unit tests (Jest, DB mocked)
 - [x] 4. Backend integration tests (Supertest + in-memory MongoDB)
 - [x] 5. Frontend unit tests (Vitest + React Testing Library)
-- [ ] 6. E2E tests (Playwright, real browser → full app)
-- [ ] 7. Run everything locally; show results + coverage
-- [ ] 8. Walkthrough of code + tests
+- [x] 6. E2E tests (Playwright, real browser → full app)
+- [x] 7. Run everything locally; show results + coverage
+- [x] 8. Walkthrough of code + tests
 
 ## Part B: GitHub (CI and blocking bad PRs)
 - [ ] 9. Create the GitHub repo on your personal account; first commit and push

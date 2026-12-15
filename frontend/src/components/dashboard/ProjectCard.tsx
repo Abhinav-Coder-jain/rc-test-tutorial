@@ -39,6 +39,8 @@ export default function ProjectCard({
     return (
         <li
             data-testid="project-card"
+            // Stable handle for E2E: the route never changes, even while the name is being edited
+            data-route={project.route}
             className="flex flex-col gap-3 rounded-lg bg-white p-4 shadow">
             <div className="flex items-start justify-between gap-4">
                 {isRenaming ? (

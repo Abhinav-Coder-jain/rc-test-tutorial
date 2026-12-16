@@ -16,9 +16,9 @@ Legend: `[x]` done · `[~]` in progress · `[ ]` not started
 - [x] 8. Walkthrough of code + tests
 
 ## Part B: GitHub (CI and blocking bad PRs)
-- [ ] 9. Create the GitHub repo on your personal account; first commit and push
-- [ ] 10. GitHub Actions workflows: backend, frontend, e2e on every PR
-- [ ] 11. Open a test PR and watch the checks run
+- [x] 9. Create the GitHub repo on your personal account; first commit and push
+- [x] 10. GitHub Actions workflows: backend, frontend, e2e on every PR
+- [~] 11. Open a test PR and watch the checks run
 - [ ] 12. Branch protection on `main`: the 3 checks are required
 - [ ] 13. Demo: a buggy PR is blocked (red), then fixed (green) and merged
 

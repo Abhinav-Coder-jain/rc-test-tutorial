@@ -1,0 +1,158 @@
+# CI: every PR into main must pass these 3 jobs before it can be merged (see branch protection).
+# Each job runs on a fresh, throwaway Ubuntu machine that GitHub rents for the run.
+name: CI
+
+on:
+    pull_request:
+        branches: [main]
+    # Keep main itself verified after every merge
+    push:
+        branches: [main]
+    # "Run workflow" button on the Actions tab (handy for demos)
+    workflow_dispatch:
+
+# Pushing twice in a row cancels the older, now-pointless run (saves minutes)
+concurrency:
+    group: ci-${{ github.event.pull_request.number || github.ref }}
+    cancel-in-progress: true
+
+# Least privilege: the jobs only need to read the code
+permissions:
+    contents: read
+
+env:
+    # One fixed place for the MongoDB binary, so it can be cached between runs.
+    # Full path: "~" is not expanded inside env values (actions/cache paths below do expand it).
+    MONGOMS_DOWNLOAD_DIR: /home/runner/.cache/mongodb-binaries
+
+jobs:
+    backend:
+        name: Backend tests
+        runs-on: ubuntu-latest
+        timeout-minutes: 10
+        defaults:
+            run:
+                working-directory: backend
+        steps:
+            - uses: actions/checkout@v5
+
+            - uses: actions/setup-node@v5
+              with:
+                  node-version-file: .nvmrc
+                  cache: npm
+                  cache-dependency-path: backend/package-lock.json
+
+            - name: Cache MongoDB binary (integration tests)
+              uses: actions/cache@v4
+              with:
+                  path: ~/.cache/mongodb-binaries
+                  key: mongodb-${{ runner.os }}-${{ hashFiles('backend/package-lock.json') }}
+
+            # npm ci = exact versions from package-lock.json (never "whatever is newest today")
+            - run: npm ci
+            - run: npm run lint
+            - run: npm run typecheck
+            # Unit + integration; fails if coverage < 80%
+            - run: npm run test:coverage
+
+            - name: Upload coverage report
+              if: ${{ !cancelled() }}
+              uses: actions/upload-artifact@v4
+              with:
+                  name: backend-coverage
+                  path: backend/coverage/
+                  retention-days: 7
+
+    frontend:
+        name: Frontend tests
+        runs-on: ubuntu-latest
+        timeout-minutes: 10
+        defaults:
+            run:
+                working-directory: frontend
+        steps:
+            - uses: actions/checkout@v5
+
+            - uses: actions/setup-node@v5
+              with:
+                  node-version-file: .nvmrc
+                  cache: npm
+                  cache-dependency-path: frontend/package-lock.json
+
+            - run: npm ci
+            - run: npm run lint
+            - run: npm run typecheck
+            # Fails if coverage < 80%
+            - run: npm run test:coverage
+
+            - name: Upload coverage report
+              if: ${{ !cancelled() }}
+              uses: actions/upload-artifact@v4
+              with:
+                  name: frontend-coverage
+                  path: frontend/coverage/
+                  retention-days: 7
+
+    e2e:
+        name: E2E tests
+        # Only start the slow job when the fast ones passed
+        needs: [backend, frontend]
+        runs-on: ubuntu-latest
+        timeout-minutes: 20
+        steps:
+            - uses: actions/checkout@v5
+
+            - uses: actions/setup-node@v5
+              with:
+                  node-version-file: .nvmrc
+                  cache: npm
+                  cache-dependency-path: |
+                      backend/package-lock.json
+                      frontend/package-lock.json
+                      e2e/package-lock.json
+
+            - name: Cache MongoDB binary
+              uses: actions/cache@v4
+              with:
+                  path: ~/.cache/mongodb-binaries
+                  key: mongodb-${{ runner.os }}-${{ hashFiles('backend/package-lock.json') }}
+
+            - name: Cache Playwright browser
+              uses: actions/cache@v4
+              with:
+                  path: ~/.cache/ms-playwright
+                  key: playwright-${{ runner.os }}-${{ hashFiles('e2e/package-lock.json') }}
+
+            - name: Cache Next.js build
+              uses: actions/cache@v4
+              with:
+                  path: frontend/.next-e2e/cache
+                  key: nextjs-${{ runner.os }}-${{ hashFiles('frontend/package-lock.json') }}-${{ hashFiles('frontend/src/**') }}
+                  restore-keys: nextjs-${{ runner.os }}-${{ hashFiles('frontend/package-lock.json') }}-
+
+            - name: Install dependencies
+              run: |
+                  npm ci --prefix backend
+                  npm ci --prefix frontend
+                  npm ci --prefix e2e
+
+            # Downloads Chromium only if the cache missed; always installs its Linux system libraries
+            - name: Install Chromium
+              working-directory: e2e
+              run: npx playwright install --with-deps chromium
+
+            # Playwright starts MongoDB, backend and frontend itself (see e2e/playwright.config.ts)
+            - name: Run E2E tests
+              working-directory: e2e
+              run: npm run e2e
+
+            # Screenshots, videos and traces: only when something failed, kept 7 days
+            - name: Upload Playwright report
+              if: ${{ failure() }}
+              uses: actions/upload-artifact@v4
+              with:
+                  name: playwright-report
+                  path: |
+                      e2e/playwright-report/
+                      e2e/test-results/
+                  retention-days: 7

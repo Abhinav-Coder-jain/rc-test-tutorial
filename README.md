@@ -51,6 +51,18 @@ npm run e2e:ui                             # visual runner: step through every a
 npm run e2e:report                         # HTML report of the last run (screenshots/videos of failures)
 ```
 
+## CI (GitHub Actions)
+`.github/workflows/ci.yml` runs on every PR into `main`, on every push to `main`, and on demand (Actions tab → CI → Run workflow):
+
+| Job | Steps | Runs when |
+|---|---|---|
+| Backend tests | lint → typecheck → unit + integration + coverage ≥ 80% | always |
+| Frontend tests | lint → typecheck → tests + coverage ≥ 80% | always (in parallel with backend) |
+| E2E tests | build both apps → Playwright, 12 tests | only if both jobs above passed |
+
+Coverage reports are kept for 7 days. The Playwright report (screenshots, videos, traces) is uploaded only when E2E fails, and also kept for 7 days.
+Find them on the run's page under **Artifacts**.
+
 ## How a request flows
 ```
 Browser ──/api/*──▶ Next.js (rewrite) ──▶ Express backend ──▶ MongoDB
